@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Reseñas de Juegos</title>
+ <link rel="stylesheet" href="static/Formulario.css">
+</head>
+<body>
+  <h2>Bienvenido, <span id="username"></span></h2>
+  <a href="/" id="logout" onclick="logout()" style="display:inline-block; margin-bottom:24px; background:#e94560; color:#fff; border:2px solid #08d9d6; border-radius:4px; padding:8px 16px; font-family:'Press Start 2P', 'Courier New', Courier, monospace; text-decoration:none; box-shadow:2px 2px 0 #232931; transition:background 0.2s, color 0.2s;">Cerrar sesión</a>
+
+  <div style="background:#222831; border:4px solid #08d9d6; border-radius:8px; box-shadow:0 0 16px #08d9d6, 0 0 32px #e94560 inset; padding:32px; margin-bottom:32px; width:100%; max-width:500px;">
+    <h3 style="color:#08d9d6; font-family:'Press Start 2P', 'Courier New', Courier, monospace; text-shadow:2px 2px 0 #232931;">Escribir nueva reseña</h3>
+    <form id="resena-form">
+      <input type="text" id="game" placeholder="Nombre del juego" required>
+      <textarea id="content" placeholder="Tu reseña" required style="min-height:80px;"></textarea>
+      <label style="color:#e94560; font-family:'Press Start 2P', 'Courier New', Courier, monospace;">Puntuación:</label>
+      <div class="stars" style="margin:8px 0; text-align:center;">
+        <input type="radio" name="rating" value="1" required>⭐
+        <input type="radio" name="rating" value="2">⭐⭐
+        <input type="radio" name="rating" value="3">⭐⭐⭐
+        <input type="radio" name="rating" value="4">⭐⭐⭐⭐
+        <input type="radio" name="rating" value="5">⭐⭐⭐⭐⭐
+      </div>
+      <button type="submit">Publicar reseña</button>
+    </form>
+  </div>
+
+  <hr style="border:2px solid #08d9d6; width:80%; margin:32px 0;">
+
+  <div style="background:#222831; border:4px solid #e94560; border-radius:8px; box-shadow:0 0 16px #e94560, 0 0 32px #08d9d6 inset; padding:32px; width:100%; max-width:700px;">
+    <h3 style="color:#08d9d6; font-family:'Press Start 2P', 'Courier New', Courier, monospace; text-shadow:2px 2px 0 #232931;">Reseñas publicadas</h3>
+    <div id="resenas"></div>
+  </div>
+
+  <script>
+    const token = localStorage.getItem('access_token');
+    if (!token) {
+      window.location.href = '/';
+      alert('Por favor, inicia sesión para acceder a esta página.');
+    }
+
+    const usernameSpan = document.getElementById('username');
+    usernameSpan.textContent = localStorage.getItem('username') || 'Usuario';
+
+    // Cerrar sesión
+    document.getElementById('logout').addEventListener('click', () => {
+      localStorage.removeItem('token');
+      localStorage.removeItem('username');
+    });
+
+    // Función para cargar reseñas
+    function cargarResenas() {
+      fetch('/api/reviews', {
+        headers: { 'Authorization': 'Bearer ' + token }
+      })
+      .then(res => res.json())
+      .then(data => {
+        const div = document.getElementById('resenas');
+        div.innerHTML = '';
+        data.forEach(r => {
+          let html = `<div class="resena" style="background:#232931; border:2px solid #08d9d6; border-radius:6px; margin-bottom:18px; padding:18px; color:#e94560; font-family:'Press Start 2P', 'Courier New', Courier, monospace; box-shadow:2px 2px 0 #e94560;">
+                        <strong style="color:#08d9d6;">${r.game}</strong> - <span style="color:#e94560;">${r.rating}⭐</span><br>
+                        <span style="color:#fff;">${r.content}</span><br>
+                        <small style="color:#08d9d6;">Autor: ${r.user}</small>`;
+          if (r.role === 'admin') {
+            html += `<span class="delete-btn" onclick="borrarResena(${r.id})" style="color:#e94560; cursor:pointer; margin-left:16px; font-weight:bold;">[Eliminar]</span>`;
+          }
+          html += `</div>`;
+          div.innerHTML += html;
+        });
+      });
+    }
+
+    // Función para enviar reseña
+    document.getElementById('resena-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const game = document.getElementById('game').value;
+      const content = document.getElementById('content').value;
+      const rating = document.querySelector('input[name="rating"]:checked').value;
+
+      fetch('/api/reviews', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + token
+        },
+        body: JSON.stringify({ game, content, rating })
+      })
+      .then(res => res.json())
+      .then(() => {
+        document.getElementById('resena-form').reset();
+        cargarResenas();
+      });
+    });
+
+    // Función para borrar reseña (solo admin)
+    function borrarResena(id) {
+      fetch(`/api/reviews/${id}`, {
+        method: 'DELETE',
+        headers: { 'Authorization': 'Bearer ' + token }
+      })
+      .then(res => res.json())
+      .then(() => cargarResenas());
+    }
+
+    // Cargar reseñas al iniciar
+    cargarResenas();
+  </script>
+
+</body>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
+<style>
+body {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    font-family: 'Press Start 2P', 'Courier New', Courier, monospace;
+    color: #e94560;
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+h2 {
+    font-family: 'Press Start 2P', 'Courier New', Courier, monospace;
+    color: #08d9d6;
+    text-shadow: 2px 2px 0 #232931, 4px 4px 0 #e94560;
+    background: #222831;
+    border: 4px solid #08d9d6;
+    display: inline-block;
+    padding: 16px 32px;
+    margin: 32px auto;
+    border-radius: 8px;
+    box-shadow: 0 0 16px #08d9d6, 0 0 32px #e94560 inset;
+    letter-spacing: 2px;
+    font-size: 2rem;
+    text-align: center;
+}
+input, button, select, textarea {
+    font-family: 'Press Start 2P', 'Courier New', Courier, monospace;
+    background: #232931;
+    color: #08d9d6;
+    border: 2px solid #e94560;
+    border-radius: 4px;
+    padding: 8px 12px;
+    margin: 8px 0;
+    box-shadow: 2px 2px 0 #e94560;
+    font-size: 1rem;
+    outline: none;
+    transition: border 0.2s, box-shadow 0.2s;
+    image-rendering: pixelated;
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+}
+input:focus, button:focus, select:focus, textarea:focus {
+    border: 2px solid #08d9d6;
+    box-shadow: 0 0 8px #08d9d6;
+}
+button {
+    background: #e94560;
+    color: #fff;
+    border: 2px solid #08d9d6;
+    cursor: pointer;
+    text-shadow: 1px 1px 0 #232931;
+    box-shadow: 2px 2px 0 #232931;
+    transition: background 0.2s, color 0.2s;
+}
+button:hover {
+    background: #08d9d6;
+    color: #232931;
+    border: 2px solid #e94560;
+}
+
+
+</style>
+</html>
+

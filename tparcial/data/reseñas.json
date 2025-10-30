@@ -1,0 +1,18 @@
+[
+    {
+        "id":1,
+        "juego": "Angry Airds",
+        "reseña": "Jodida obra de arte" ,
+        "puntaje" : 5,
+        "rewiewer": "Richard"
+    },
+    {
+        "id":2,
+        "juego": "GTA VI",
+        "reseña": "El mejor juego de la historia" ,
+        "puntaje" : 5,
+        "reviewer": "Richard"
+    }
+    
+     
+]

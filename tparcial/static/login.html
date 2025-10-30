@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="static/Formulario.css">
+</head>
+<body>
+<h2>Bienvenido</h2>
+<form id="formulario_login">
+    <label for="username" style="display:none;">Usuario</label>
+    <input type="text" id="username" name="username" placeholder="Usuario" required autocomplete="off">
+
+    <label for="password" style="display:none;">Contraseña</label>
+    <input type="password" id="password" name="password" placeholder="Contraseña" required autocomplete="off">
+
+    <button type="submit">Ingresar</button>
+</form>
+<script>
+        document.querySelector('#formulario_login').addEventListener('submit', evento => {
+            evento.preventDefault();
+            
+            const url = "/login";
+
+          
+            const username = document.querySelector('#username').value;
+            const password = document.querySelector('#password').value;
+
+           
+            fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                })
+            .then(respuesta => respuesta.json())
+            .then(datos_acceso => { validar_login(datos_acceso); })
+            .catch( e => {console.log(e)});
+        });
+
+       
+        function validar_login(datos_acceso)
+        {
+            if (datos_acceso.access_token) {
+                // Guardamos el token en localStorage:
+                localStorage.setItem('access_token', datos_acceso.access_token);
+                // Redirigimos a otra página:
+                window.location.href = '/reseñas';
+            } else if (datos_acceso.message) {
+                // Si hay mensaje de error, lo mostramos:
+                document.querySelector('#error_login').textContent = datos_acceso.message;
+                document.querySelector('#password').focus();
+            } else {
+                // Si no, es un error inesperado:
+                alert('Respuesta inesperada del servidor.');
+            }
+        }
+    </script>
+</body>
+</html>

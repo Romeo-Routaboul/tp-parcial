@@ -1,0 +1,10 @@
+{
+    "Richard": {
+        "password": "$2b$12$LYviddAVpqHOasUNORN/z.WkyXKX4rMk2VboBGnuqYAoHrkdSay5K",
+        "role": "admin"
+    },
+    "Romeo": {
+        "password": "$2b$12$M98i8CCBlHj9JX1t90piAOZD0vE.GH4SiQZvuHdZ4VPQ.8aYVdk4C",
+        "role": "user"
+    }
+}
